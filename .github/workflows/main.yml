@@ -1,0 +1,1016 @@
+name: Build Spider APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate project files
+        run: |
+          mkdir -p spider && cd spider
+          cat > settings.gradle <<'SPIDER_EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "SpiderCoW3"
+          include ':app'
+          SPIDER_EOF
+          cat > build.gradle <<'SPIDER_EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          SPIDER_EOF
+          cat > gradle.properties <<'SPIDER_EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=false
+          SPIDER_EOF
+          mkdir -p app
+          cat > app/build.gradle <<'SPIDER_EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.spider.cow3'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.spider.cow3'
+                  minSdk 24
+                  targetSdk 33
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          SPIDER_EOF
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <application
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="سبايدر نداء حرب 3"
+                  android:supportsRtl="true"
+                  android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".SpiderService"
+                      android:exported="true"
+                      android:label="سبايدر نداء حرب 3"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_config" />
+                  </service>
+              </application>
+          </manifest>
+          SPIDER_EOF
+          mkdir -p app/src/main/res/xml
+          cat > app/src/main/res/xml/accessibility_config.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeWindowStateChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagDefault"
+              android:canPerformGestures="true"
+              android:canTakeScreenshot="true"
+              android:description="@string/service_desc"
+              android:notificationTimeout="100" />
+          SPIDER_EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/strings.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="service_desc">يضغط على الشاشة تلقائياً لتصنيع سبايدر في لعبة نداء حرب 3 فقط.</string>
+          </resources>
+          SPIDER_EOF
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_spider_bg.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1F2D3A" />
+          </shape>
+          SPIDER_EOF
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_spider_fg.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <group
+                  android:pivotX="54"
+                  android:pivotY="54"
+                  android:scaleX="0.85"
+                  android:scaleY="0.85"
+                  android:translateY="-2">
+                  <path
+                      android:fillColor="#6B7B3A"
+                      android:pathData="M16,50 L42,36 L47,45 L21,59 z" />
+                  <path
+                      android:strokeColor="#2B2B2B"
+                      android:strokeWidth="1.6"
+                      android:strokeLineCap="round"
+                      android:pathData="M19,52 L44,39 M22,56 L46,43" />
+                  <path
+                      android:fillColor="#D9B44A"
+                      android:pathData="M16,64 L16,56 L48,56 L48,42 L64,42 L72,54 L90,54 L90,64 z" />
+                  <path
+                      android:fillColor="#9FD3E6"
+                      android:pathData="M52,46 L62,46 L67,53 L52,53 z" />
+                  <path
+                      android:fillColor="#222222"
+                      android:pathData="M23,68 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 z M69,68 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 z" />
+                  <path
+                      android:fillColor="#8A8A8A"
+                      android:pathData="M27,68 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z M73,68 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z" />
+              </group>
+          </vector>
+          SPIDER_EOF
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_spider_bg" />
+              <foreground android:drawable="@drawable/ic_spider_fg" />
+          </adaptive-icon>
+          SPIDER_EOF
+          mkdir -p app/src/main/res/mipmap-anydpi
+          cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'SPIDER_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@drawable/ic_spider_bg" />
+              <item android:drawable="@drawable/ic_spider_fg" />
+          </layer-list>
+          SPIDER_EOF
+          mkdir -p app/src/main/java/com/spider/cow3
+          cat > app/src/main/java/com/spider/cow3/MainActivity.java <<'SPIDER_EOF'
+          package com.spider.cow3;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.text.InputType;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+
+              private TextView status;
+              private EditText fCount;
+              private EditText fMin;
+              private EditText fMax;
+              private EditText fQty;
+              private EditText fArrows;
+              private EditText fUses;
+
+              private int dp(int v) {
+                  return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
+                          getResources().getDisplayMetrics());
+              }
+
+              private SharedPreferences prefs() {
+                  return getSharedPreferences("spider_ui", MODE_PRIVATE);
+              }
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+                  ScrollView scroll = new ScrollView(this);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setPadding(dp(16), dp(24), dp(16), dp(24));
+                  scroll.addView(root);
+
+                  TextView title = new TextView(this);
+                  title.setText("سبايدر نداء حرب 3");
+                  title.setTextSize(26);
+                  title.setTextColor(Color.rgb(30, 30, 30));
+                  title.setGravity(Gravity.CENTER);
+                  root.addView(title);
+
+                  status = new TextView(this);
+                  status.setTextSize(15);
+                  status.setPadding(0, dp(12), 0, dp(12));
+                  status.setGravity(Gravity.CENTER);
+                  root.addView(status);
+
+                  root.addView(button("1) تفعيل الخدمة (إمكانية الوصول)", new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                          Toast.makeText(MainActivity.this,
+                                  "ابحث عن: سبايدر نداء حرب 3 ← فعّلها", Toast.LENGTH_LONG).show();
+                      }
+                  }));
+
+                  root.addView(label("عدد مرات الصنع"));
+                  fCount = field(prefs().getString("count", "666"));
+                  root.addView(fCount);
+
+                  root.addView(label("أقل زمن للصنعة (ثانية)"));
+                  fMin = field(prefs().getString("min", "6"));
+                  root.addView(fMin);
+
+                  root.addView(label("أكثر زمن للصنعة (ثانية)"));
+                  fMax = field(prefs().getString("max", "15"));
+                  root.addView(fMax);
+
+                  root.addView(label("الكمية في كل صنعة"));
+                  fQty = field(prefs().getString("qty", "3000"));
+                  root.addView(fQty);
+
+                  root.addView(label("عدد ضغطات السهم الأيسر للوصول لشاص الصواريخ (في الفيديو 5)"));
+                  fArrows = field(prefs().getString("arrows", "5"));
+                  root.addView(fArrows);
+
+                  root.addView(label("أقصى عدد ضغطات \"استخدام\" للتسريع (اللعبة تختار الفئة والعدد تلقائياً)"));
+                  fUses = field(prefs().getString("uses", "6"));
+                  root.addView(fUses);
+
+                  root.addView(button("2) ضبط المواقع (مرة واحدة، ينصح به)", new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          SpiderService s = SpiderService.instance;
+                          if (s == null) {
+                              Toast.makeText(MainActivity.this, "فعّل الخدمة أولاً (الخطوة 1)",
+                                      Toast.LENGTH_LONG).show();
+                              return;
+                          }
+                          s.startCalibration();
+                          moveTaskToBack(true);
+                      }
+                  }));
+
+                  root.addView(button("3) ابدأ", new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          SpiderService s = SpiderService.instance;
+                          if (s == null) {
+                              Toast.makeText(MainActivity.this, "فعّل الخدمة أولاً (الخطوة 1)",
+                                      Toast.LENGTH_LONG).show();
+                              return;
+                          }
+                          int count = num(fCount, 666);
+                          int min = num(fMin, 6);
+                          int max = num(fMax, 15);
+                          if (max < min) max = min;
+                          String qty = fQty.getText().toString().trim();
+                          if (qty.length() == 0) qty = "3000";
+                          int arrows = num(fArrows, 5);
+                          int uses = num(fUses, 6);
+                          if (uses < 1) uses = 1;
+                          prefs().edit()
+                                  .putString("count", String.valueOf(count))
+                                  .putString("min", String.valueOf(min))
+                                  .putString("max", String.valueOf(max))
+                                  .putString("qty", qty)
+                                  .putString("arrows", String.valueOf(arrows))
+                                  .putString("uses", String.valueOf(uses))
+                                  .apply();
+                          s.startRun(count, min, max, qty, arrows, uses);
+                          Toast.makeText(MainActivity.this,
+                                  "افتح اللعبة الآن. لديك 8 ثوان", Toast.LENGTH_LONG).show();
+                          moveTaskToBack(true);
+                      }
+                  }));
+
+                  root.addView(button("إيقاف", new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          SpiderService s = SpiderService.instance;
+                          if (s != null) s.stopRun();
+                      }
+                  }));
+
+                  root.addView(button("إرجاع المواقع للافتراضي", new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          SpiderService s = SpiderService.instance;
+                          if (s != null) s.resetPoints();
+                      }
+                  }));
+
+                  TextView note = new TextView(this);
+                  note.setText("تنبيه: الأتمتة قد تخالف شروط اللعبة وقد تسبب حظر الحساب. استخدمه على مسؤوليتك.");
+                  note.setTextSize(12);
+                  note.setTextColor(Color.rgb(160, 40, 40));
+                  note.setPadding(0, dp(16), 0, 0);
+                  root.addView(note);
+
+                  setContentView(scroll);
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (SpiderService.instance != null) {
+                      status.setText("الخدمة: مفعّلة ✔");
+                      status.setTextColor(Color.rgb(20, 130, 40));
+                  } else {
+                      status.setText("الخدمة: غير مفعّلة ✖");
+                      status.setTextColor(Color.rgb(180, 30, 30));
+                  }
+              }
+
+              private int num(EditText e, int def) {
+                  try {
+                      int v = Integer.parseInt(e.getText().toString().trim());
+                      return v < 0 ? def : v;
+                  } catch (Exception ex) {
+                      return def;
+                  }
+              }
+
+              private TextView label(String t) {
+                  TextView tv = new TextView(this);
+                  tv.setText(t);
+                  tv.setTextSize(14);
+                  tv.setPadding(0, dp(10), 0, 0);
+                  return tv;
+              }
+
+              private EditText field(String value) {
+                  EditText e = new EditText(this);
+                  e.setInputType(InputType.TYPE_CLASS_NUMBER);
+                  e.setText(value);
+                  e.setSingleLine(true);
+                  return e;
+              }
+
+              private Button button(String t, View.OnClickListener l) {
+                  Button b = new Button(this);
+                  b.setText(t);
+                  b.setOnClickListener(l);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                  lp.topMargin = dp(10);
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+          }
+          SPIDER_EOF
+          mkdir -p app/src/main/java/com/spider/cow3
+          cat > app/src/main/java/com/spider/cow3/SpiderService.java <<'SPIDER_EOF'
+          package com.spider.cow3;
+
+          import android.accessibilityservice.AccessibilityService;
+          import android.accessibilityservice.GestureDescription;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.graphics.Bitmap;
+          import android.graphics.Color;
+          import android.graphics.Path;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.GradientDrawable;
+          import android.hardware.HardwareBuffer;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.util.DisplayMetrics;
+          import android.util.TypedValue;
+          import android.view.Display;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.view.accessibility.AccessibilityEvent;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import java.util.ArrayList;
+          import java.util.List;
+          import java.util.Random;
+          import java.util.concurrent.CountDownLatch;
+          import java.util.concurrent.TimeUnit;
+
+          /**
+           * سبايدر نداء حرب 3
+           * ينفذ نفس لمسات الفيديو: تدريب شاص الصواريخ (كمية) ثم تسريع الوقت ثم الاستلام.
+           * كل المواقع محفوظة كنسبة من الشاشة (x/عرض ، y/ارتفاع) ويمكن تعديلها من وضع "ضبط المواقع".
+           */
+          public class SpiderService extends AccessibilityService {
+
+              public static SpiderService instance;
+
+              // اسم النقطة، التسمية على الشاشة، x، y (كنسبة من فيديو 720x1280)، المجموعة
+              private static final Object[][] POINTS = {
+                      {"building",  "المبنى",   365f / 720f, 700f / 1280f,  0},
+                      {"train_btn", "تدريب",    440f / 720f, 790f / 1280f,  0},
+                      {"speed_btn", "تسريع",    407f / 720f, 805f / 1280f,  0},
+                      {"collect",   "استلام",   373f / 720f, 565f / 1280f,  0},
+                      {"arrow_left", "◄",       100f / 720f, 693f / 1280f,  1},
+                      {"qty_field", "الكمية",   566f / 720f, 902f / 1280f,  1},
+                      {"train_go",  "تدريب",    486f / 720f, 1022f / 1280f, 1},
+                      {"key1",      "1",        143f / 720f, 716f / 1280f,  2},
+                      {"key9",      "9",        430f / 720f, 997f / 1280f,  2},
+                      {"backspace", "مسح",      575f / 720f, 1140f / 1280f, 2},
+                      {"kb_close",  "إغلاق",    137f / 720f, 1243f / 1280f, 2},
+                      {"use",       "استخدام",  360f / 720f, 849f / 1280f,  3},
+              };
+
+              private static final String[] GROUP_HELP = {
+                      "1/4 الشاشة الرئيسية: اضغط المبنى لتظهر القائمة ثم ضع النقاط فوق: المبنى، تدريب، تسريع، استلام",
+                      "2/4 شاشة التدريب: ضع النقاط فوق: السهم الأيسر، خانة الكمية، زر تدريب (الأزرق)",
+                      "3/4 لوحة الأرقام (اضغط خانة الكمية): ضع 1 فوق الرقم 1، و9 فوق الرقم 9، ومسح، وإغلاق",
+                      "4/4 نافذة التسريع (اضغط المبنى ثم تسريع): ضع استخدام فوق الزر الأخضر",
+              };
+
+              private WindowManager wm;
+              private final Handler ui = new Handler(Looper.getMainLooper());
+              private final Random rnd = new Random();
+              private volatile boolean running = false;
+              private Thread worker;
+
+              private View panel;
+              private TextView panelText;
+              private final List<View> markerViews = new ArrayList<>();
+              private int calibGroup = 0;
+
+              // ---------------------------------------------------------------- دورة الحياة
+
+              @Override
+              protected void onServiceConnected() {
+                  super.onServiceConnected();
+                  instance = this;
+                  wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+              }
+
+              @Override
+              public void onAccessibilityEvent(AccessibilityEvent event) {
+              }
+
+              @Override
+              public void onInterrupt() {
+                  stopRun();
+              }
+
+              @Override
+              public void onDestroy() {
+                  stopRun();
+                  removeOverlays();
+                  instance = null;
+                  super.onDestroy();
+              }
+
+              // ---------------------------------------------------------------- النقاط
+
+              private SharedPreferences prefs() {
+                  return getSharedPreferences("spider", MODE_PRIVATE);
+              }
+
+              private float[] pt(String name) {
+                  for (Object[] p : POINTS) {
+                      if (p[0].equals(name)) {
+                          float x = prefs().getFloat("x_" + name, (Float) p[2]);
+                          float y = prefs().getFloat("y_" + name, (Float) p[3]);
+                          return new float[]{x, y};
+                      }
+                  }
+                  return new float[]{0.5f, 0.5f};
+              }
+
+              private DisplayMetrics metrics() {
+                  DisplayMetrics dm = new DisplayMetrics();
+                  wm.getDefaultDisplay().getRealMetrics(dm);
+                  return dm;
+              }
+
+              public void resetPoints() {
+                  SharedPreferences.Editor e = prefs().edit();
+                  for (Object[] p : POINTS) {
+                      e.remove("x_" + p[0]);
+                      e.remove("y_" + p[0]);
+                  }
+                  e.apply();
+                  toast("رجعت المواقع للوضع الافتراضي");
+              }
+
+              // ---------------------------------------------------------------- اللمس
+
+              private boolean tapF(float fx, float fy, long waitMs, float scale) {
+                  if (!running) return false;
+                  DisplayMetrics dm = metrics();
+                  float x = fx * dm.widthPixels + (rnd.nextFloat() * 10f - 5f);
+                  float y = fy * dm.heightPixels + (rnd.nextFloat() * 10f - 5f);
+                  Path path = new Path();
+                  path.moveTo(x, y);
+                  int dur = 45 + rnd.nextInt(60);
+                  GestureDescription.StrokeDescription stroke =
+                          new GestureDescription.StrokeDescription(path, 0, dur);
+                  GestureDescription gesture = new GestureDescription.Builder().addStroke(stroke).build();
+                  final CountDownLatch latch = new CountDownLatch(1);
+                  boolean ok = dispatchGesture(gesture, new GestureResultCallback() {
+                      @Override
+                      public void onCompleted(GestureDescription g) {
+                          latch.countDown();
+                      }
+
+                      @Override
+                      public void onCancelled(GestureDescription g) {
+                          latch.countDown();
+                      }
+                  }, null);
+                  if (!ok) {
+                      running = false;
+                      setPanelText("فشل اللمس. تأكد أن الخدمة مفعلة");
+                      return false;
+                  }
+                  try {
+                      latch.await(2, TimeUnit.SECONDS);
+                  } catch (InterruptedException e) {
+                      running = false;
+                      return false;
+                  }
+                  long w = (long) (waitMs * scale * (0.85f + rnd.nextFloat() * 0.4f));
+                  return sleepMs(w);
+              }
+
+              private boolean tapP(String name, long waitMs, float scale) {
+                  float[] p = pt(name);
+                  return tapF(p[0], p[1], waitMs, scale);
+              }
+
+              private boolean tapDigit(char c, long waitMs, float scale) {
+                  float[] k1 = pt("key1");
+                  float[] k9 = pt("key9");
+                  float dx = (k9[0] - k1[0]) / 2f;
+                  float dy = (k9[1] - k1[1]) / 2f;
+                  float x;
+                  float y;
+                  if (c == '0') {
+                      x = k1[0] + dx;
+                      y = k9[1] + dy;
+                  } else {
+                      int n = c - '1';
+                      x = k1[0] + dx * (n % 3);
+                      y = k1[1] + dy * (n / 3);
+                  }
+                  return tapF(x, y, waitMs, scale);
+              }
+
+              /** هل زر "استخدام" الأخضر ظاهر الآن؟ null = لا يمكن الفحص (أندرويد أقدم من 11). */
+              private Boolean useButtonGreen() {
+                  if (Build.VERSION.SDK_INT < 30) return null;
+                  final CountDownLatch latch = new CountDownLatch(1);
+                  final int[] greens = new int[]{-1};
+                  try {
+                      takeScreenshot(Display.DEFAULT_DISPLAY, getMainExecutor(),
+                              new TakeScreenshotCallback() {
+                                  @Override
+                                  public void onSuccess(ScreenshotResult r) {
+                                      try {
+                                          HardwareBuffer hb = r.getHardwareBuffer();
+                                          Bitmap hw = Bitmap.wrapHardwareBuffer(hb, r.getColorSpace());
+                                          if (hw != null) {
+                                              Bitmap b = hw.copy(Bitmap.Config.ARGB_8888, false);
+                                              float[] p = pt("use");
+                                              float[][] offs = {{-0.065f, 0f}, {0.065f, 0f},
+                                                      {-0.065f, 0.012f}, {0.065f, -0.012f}};
+                                              int n = 0;
+                                              for (float[] o : offs) {
+                                                  int x = (int) ((p[0] + o[0]) * b.getWidth());
+                                                  int y = (int) ((p[1] + o[1]) * b.getHeight());
+                                                  x = Math.max(0, Math.min(b.getWidth() - 1, x));
+                                                  y = Math.max(0, Math.min(b.getHeight() - 1, y));
+                                                  int c = b.getPixel(x, y);
+                                                  int rr = Color.red(c);
+                                                  int gg = Color.green(c);
+                                                  int bb = Color.blue(c);
+                                                  if (gg > 90 && gg > rr + 30 && gg > bb + 30) n++;
+                                              }
+                                              greens[0] = n;
+                                          }
+                                          hb.close();
+                                      } catch (Exception ignored) {
+                                      }
+                                      latch.countDown();
+                                  }
+
+                                  @Override
+                                  public void onFailure(int errorCode) {
+                                      latch.countDown();
+                                  }
+                              });
+                      latch.await(3, TimeUnit.SECONDS);
+                  } catch (Exception e) {
+                      return null;
+                  }
+                  if (greens[0] < 0) return null;
+                  return greens[0] >= 2;
+              }
+
+              private boolean sleepMs(long ms) {
+                  long end = System.currentTimeMillis() + ms;
+                  while (running && System.currentTimeMillis() < end) {
+                      try {
+                          Thread.sleep(Math.min(100, Math.max(1, end - System.currentTimeMillis())));
+                      } catch (InterruptedException e) {
+                          running = false;
+                          return false;
+                      }
+                  }
+                  return running;
+              }
+
+              // ---------------------------------------------------------------- التشغيل
+
+              public boolean isRunning() {
+                  return running;
+              }
+
+              public void startRun(final int total, final int minSec, final int maxSec,
+                                   final String qty, final int arrows, final int maxUses) {
+                  if (running) return;
+                  removeOverlays();
+                  running = true;
+                  showPanel(false);
+                  worker = new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          // مهلة لفتح اللعبة
+                          for (int i = 8; i > 0 && running; i--) {
+                              setPanelText("ابدأ بعد " + i + " ثانية... افتح اللعبة على الشاشة الرئيسية");
+                              sleepMs(1000);
+                          }
+                          long t0 = System.currentTimeMillis();
+                          int done = 0;
+                          while (running && done < total) {
+                              long start = System.currentTimeMillis();
+                              float target = minSec + rnd.nextFloat() * Math.max(0, maxSec - minSec);
+                              // الخطوات الأساسية تأخذ تقريباً 17 ثانية بسرعة 1.0 ؛ لا نسرّع أقل من 0.5
+                              float scale = Math.max(0.5f, Math.min(1.5f, target / 17f));
+                              oneCraft(qty, arrows, maxUses, scale);
+                              if (!running) break;
+                              done++;
+                              long elapsed = System.currentTimeMillis() - start;
+                              long targetMs = (long) (target * 1000f);
+                              long left = (total - done);
+                              long avg = (System.currentTimeMillis() - t0) / done;
+                              setPanelText("تم " + done + " / " + total + "   (باقي حوالي "
+                                      + (left * avg / 60000L) + " دقيقة)");
+                              if (elapsed < targetMs) sleepMs(targetMs - elapsed);
+                          }
+                          boolean finished = running && done >= total;
+                          running = false;
+                          setPanelText(finished ? "اكتمل: " + done + " صنعة" : "تم الإيقاف عند " + done);
+                      }
+                  });
+                  worker.start();
+              }
+
+              public void stopRun() {
+                  running = false;
+              }
+
+              /** نفس لمسات الفيديو لصنعة واحدة (3000 شاص صواريخ ثم تسريع ثم استلام). */
+              private void oneCraft(String qty, int arrows, int maxUses, float s) {
+                  // 1) فتح المصنع ← تدريب
+                  if (!tapP("building", 800, s)) return;
+                  if (!tapP("train_btn", 1100, s)) return;
+                  // 2) الوصول لشاص الصواريخ بالسهم الأيسر
+                  for (int i = 0; i < arrows; i++) {
+                      if (!tapP("arrow_left", 380, s)) return;
+                  }
+                  // 3) كتابة الكمية
+                  if (!tapP("qty_field", 700, s)) return;
+                  for (int i = 0; i < 6; i++) {
+                      if (!tapP("backspace", 120, s)) return;
+                  }
+                  for (int i = 0; i < qty.length(); i++) {
+                      char c = qty.charAt(i);
+                      if (c < '0' || c > '9') continue;
+                      if (!tapDigit(c, 160, s)) return;
+                  }
+                  if (!tapP("kb_close", 600, s)) return;
+                  // 4) زر تدريب
+                  if (!tapP("train_go", 1300, s)) return;
+                  // 5) تسريع الوقت
+                  if (!tapP("building", 800, s)) return;
+                  if (!tapP("speed_btn", 900, s)) return;
+                  // اللعبة تختار تلقائياً الفئة والعدد (8 ساعات / ساعة / 5 دقائق) حسب الوقت المتبقي.
+                  // نضغط "استخدام" وننتظر 3 ثوان بين كل ضغطة، ونتوقف عندما يختفي الزر الأخضر.
+                  int presses = 0;
+                  while (running && presses < maxUses) {
+                      if (presses > 0) {
+                          Boolean green = useButtonGreen();
+                          if (green != null && !green) break;          // انتهى الوقت وأغلقت النافذة
+                          if (green == null && presses >= 3) break;    // لا يمكن فحص الشاشة: 3 ضغطات
+                      }
+                      if (!tapP("use", 3000, 1.2f)) return;
+                      presses++;
+                  }
+                  // 6) استلام
+                  tapP("collect", 800, s);
+              }
+
+              // ---------------------------------------------------------------- النوافذ العائمة
+
+              private int dp(int v) {
+                  return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
+                          getResources().getDisplayMetrics());
+              }
+
+              private WindowManager.LayoutParams baseParams(int w, int h) {
+                  WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                          w, h,
+                          WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                  | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                                  | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                                  | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                          PixelFormat.TRANSLUCENT);
+                  lp.gravity = Gravity.TOP | Gravity.START;
+                  if (Build.VERSION.SDK_INT >= 28) {
+                      lp.layoutInDisplayCutoutMode =
+                              WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                  }
+                  return lp;
+              }
+
+              private void toast(final String t) {
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          Toast.makeText(SpiderService.this, t, Toast.LENGTH_LONG).show();
+                      }
+                  });
+              }
+
+              private void setPanelText(final String t) {
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (panelText != null) panelText.setText(t);
+                      }
+                  });
+              }
+
+              /** لوحة صغيرة في أعلى الشاشة: نص + أزرار. */
+              private void showPanel(final boolean calibration) {
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (panel != null) {
+                              try {
+                                  wm.removeView(panel);
+                              } catch (Exception ignored) {
+                              }
+                              panel = null;
+                          }
+                          LinearLayout box = new LinearLayout(SpiderService.this);
+                          box.setOrientation(LinearLayout.VERTICAL);
+                          box.setPadding(dp(8), dp(4), dp(8), dp(6));
+                          GradientDrawable bg = new GradientDrawable();
+                          bg.setColor(Color.argb(225, 20, 20, 20));
+                          bg.setCornerRadius(dp(10));
+                          box.setBackground(bg);
+
+                          panelText = new TextView(SpiderService.this);
+                          panelText.setTextColor(Color.WHITE);
+                          panelText.setTextSize(13);
+                          panelText.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                          panelText.setText(calibration ? GROUP_HELP[calibGroup] : "جاري التشغيل...");
+                          box.addView(panelText);
+
+                          LinearLayout row = new LinearLayout(SpiderService.this);
+                          row.setOrientation(LinearLayout.HORIZONTAL);
+                          row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+                          if (calibration) {
+                              row.addView(makeBtn("التالي", new View.OnClickListener() {
+                                  @Override
+                                  public void onClick(View v) {
+                                      calibGroup = (calibGroup + 1) % GROUP_HELP.length;
+                                      showMarkers();
+                                      panelText.setText(GROUP_HELP[calibGroup]);
+                                  }
+                              }));
+                              row.addView(makeBtn("حفظ وإغلاق", new View.OnClickListener() {
+                                  @Override
+                                  public void onClick(View v) {
+                                      removeOverlays();
+                                      toast("تم حفظ المواقع");
+                                  }
+                              }));
+                          } else {
+                              row.addView(makeBtn("إيقاف", new View.OnClickListener() {
+                                  @Override
+                                  public void onClick(View v) {
+                                      stopRun();
+                                  }
+                              }));
+                              row.addView(makeBtn("إغلاق", new View.OnClickListener() {
+                                  @Override
+                                  public void onClick(View v) {
+                                      stopRun();
+                                      removeOverlays();
+                                  }
+                              }));
+                          }
+                          box.addView(row);
+
+                          panel = box;
+                          WindowManager.LayoutParams lp = baseParams(dp(300), WindowManager.LayoutParams.WRAP_CONTENT);
+                          lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                          lp.y = dp(28);
+                          try {
+                              wm.addView(panel, lp);
+                          } catch (Exception e) {
+                              panel = null;
+                          }
+                      }
+                  });
+              }
+
+              private Button makeBtn(String text, View.OnClickListener l) {
+                  Button b = new Button(this);
+                  b.setText(text);
+                  b.setTextSize(12);
+                  b.setOnClickListener(l);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1f);
+                  lp.setMargins(dp(3), 0, dp(3), 0);
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+
+              private void removeOverlays() {
+                  final List<View> toRemove = new ArrayList<>(markerViews);
+                  markerViews.clear();
+                  final View p = panel;
+                  panel = null;
+                  panelText = null;
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          for (View v : toRemove) {
+                              try {
+                                  wm.removeView(v);
+                              } catch (Exception ignored) {
+                              }
+                          }
+                          if (p != null) {
+                              try {
+                                  wm.removeView(p);
+                              } catch (Exception ignored) {
+                              }
+                          }
+                      }
+                  });
+              }
+
+              // ---------------------------------------------------------------- ضبط المواقع
+
+              public void startCalibration() {
+                  if (running) return;
+                  removeOverlays();
+                  calibGroup = 0;
+                  showPanel(true);
+                  showMarkers();
+              }
+
+              private void showMarkers() {
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          for (View v : markerViews) {
+                              try {
+                                  wm.removeView(v);
+                              } catch (Exception ignored) {
+                              }
+                          }
+                          markerViews.clear();
+                          final DisplayMetrics dm = metrics();
+                          final int size = dp(52);
+                          for (Object[] p : POINTS) {
+                              if ((Integer) p[4] != calibGroup) continue;
+                              final String name = (String) p[0];
+                              float[] f = pt(name);
+                              TextView tv = new TextView(SpiderService.this);
+                              tv.setText((String) p[1]);
+                              tv.setTextColor(Color.WHITE);
+                              tv.setTextSize(11);
+                              tv.setGravity(Gravity.CENTER);
+                              GradientDrawable oval = new GradientDrawable();
+                              oval.setShape(GradientDrawable.OVAL);
+                              oval.setColor(Color.argb(150, 220, 30, 30));
+                              oval.setStroke(dp(2), Color.WHITE);
+                              tv.setBackground(oval);
+
+                              final WindowManager.LayoutParams lp = baseParams(size, size);
+                              lp.x = (int) (f[0] * dm.widthPixels) - size / 2;
+                              lp.y = (int) (f[1] * dm.heightPixels) - size / 2;
+
+                              tv.setOnTouchListener(new View.OnTouchListener() {
+                                  float downX;
+                                  float downY;
+                                  int startX;
+                                  int startY;
+
+                                  @Override
+                                  public boolean onTouch(View v, MotionEvent ev) {
+                                      switch (ev.getAction()) {
+                                          case MotionEvent.ACTION_DOWN:
+                                              downX = ev.getRawX();
+                                              downY = ev.getRawY();
+                                              startX = lp.x;
+                                              startY = lp.y;
+                                              return true;
+                                          case MotionEvent.ACTION_MOVE:
+                                              lp.x = startX + (int) (ev.getRawX() - downX);
+                                              lp.y = startY + (int) (ev.getRawY() - downY);
+                                              try {
+                                                  wm.updateViewLayout(v, lp);
+                                              } catch (Exception ignored) {
+                                              }
+                                              return true;
+                                          case MotionEvent.ACTION_UP:
+                                              float fx = (lp.x + size / 2f) / dm.widthPixels;
+                                              float fy = (lp.y + size / 2f) / dm.heightPixels;
+                                              prefs().edit().putFloat("x_" + name, fx)
+                                                      .putFloat("y_" + name, fy).apply();
+                                              return true;
+                                          default:
+                                              return true;
+                                      }
+                                  }
+                              });
+                              try {
+                                  wm.addView(tv, lp);
+                                  markerViews.add(tv);
+                              } catch (Exception ignored) {
+                              }
+                          }
+                      }
+                  });
+              }
+          }
+          SPIDER_EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build
+        working-directory: spider
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpiderCoW3-APK
+          path: spider/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: spider-${{ github.run_number }}
+          name: Spider APK ${{ github.run_number }}
+          files: spider/app/build/outputs/apk/debug/app-debug.apk
